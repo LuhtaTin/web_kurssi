@@ -260,6 +260,48 @@ html.iso-teksti {
   gap: var(--space-s);
 }
 
+#esiintyjat {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-m);
+}
+
+#esiintyjat li {
+  padding: var(--space-m);
+  border: 3px solid var(--text);
+}
+
+#esiintyjat p {
+  margin: 0 0 var(--space-s);
+}
+
+.kuva {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: var(--space-s);
+}
+
+.luokka {
+  font-weight: bold;
+}
+
+#asiakas dt {
+  font-weight: bold;
+}
+
+#asiakas dd {
+  margin: 0 0 var(--space-m);
+}
+
+.rivit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .virhe {
   display: block;
   margin-top: var(--space-s);
