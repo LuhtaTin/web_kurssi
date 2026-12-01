@@ -10,7 +10,7 @@
     <body>
         <header>
             <figure>
-                <img src="images/logo.png" alt="Logo, jossa on teksti Pohjanpiha Festival" width="170" height="80">
+                <img src="images/logo.png" alt="Logo, jossa on teksti Pohjanpiha Festival" width="170" height="85">
             </figure>
             <h1>Pohjanpiha Festival</h1>
             <nav>
@@ -21,7 +21,7 @@
                     <li><a href="contact.html">Ota yhteyttä</a></li>
                 </ul>
             </nav>
-            <div class="asetukset">
+            <div class="asetukset" hidden>
                 <button type="button" class="valikko-nappi" popovertarget="asetukset-valikko">Asetukset</button>
                 <div id="asetukset-valikko" popover role="group" aria-label="Asetukset">
                     <button type="button" class="suodatin" id="teksti-nappi" aria-pressed="false">Suurempi teksti</button>
@@ -55,12 +55,22 @@
         <p><button type="button" class="suodatin" id="uudelleen" hidden>Yritä uudelleen</button></p>
 
         <ul id="esiintyjat"></ul>
-        <noscript><p>Lista tarvitsee JavaScriptin toimiakseen. Ota JavaScript käyttöön selaimessasi.</p></noscript>
 
-        <h2>Asiakkaan tiedot</h2>
-        <p id="asiakas-tila" class="tila" role="status"></p>
-        <p><button type="button" class="suodatin" id="asiakas-uudelleen" hidden>Yritä uudelleen</button></p>
-        <div id="asiakas"></div>
+        <div id="varasisalto">
+            <p>Esiintyjälista ei ole juuri nyt näkyvissä. Tässä tärkeimmät tiedot:</p>
+            <ul>
+                <li>Kaksi päivää, kolme lavaa ja noin 30 esiintyjää</li>
+                <li>Festivaali järjestetään heinäkuussa Alavudella, järven rannalla</li>
+            </ul>
+            <p>Kysy esiintyjistä ja aikataulusta <a href="contact.html">yhteydenottolomakkeella</a>, niin vastaamme.</p>
+        </div>
+
+        <section id="asiakas-osio" hidden>
+            <h2>Asiakkaan tiedot</h2>
+            <p id="asiakas-tila" class="tila" role="status"></p>
+            <p><button type="button" class="suodatin" id="asiakas-uudelleen" hidden>Yritä uudelleen</button></p>
+            <div id="asiakas"></div>
+        </section>
         </main>
         <footer class="site-footer">
             <p><strong>Pohjanpiha Festival</strong> - Kesäfestivaali - Alavus</p>

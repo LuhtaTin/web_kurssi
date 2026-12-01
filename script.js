@@ -22,6 +22,9 @@ const valikko = document.getElementById('asetukset-valikko');
 const tekstiNappi = document.getElementById('teksti-nappi');
 
 if (valikko && tekstiNappi) {
+  // Asetukset toimivat vain JavaScriptillä, joten ne näytetään vasta nyt
+  valikko.closest('.asetukset')?.removeAttribute('hidden');
+
   const asetaIsoTeksti = (paalla) => {
     document.documentElement.classList.toggle('iso-teksti', paalla);
     tekstiNappi.setAttribute('aria-pressed', String(paalla));
@@ -162,6 +165,7 @@ if (lista) {
   const tila = document.getElementById('tila');
   const tyokalut = document.getElementById('tyokalut');
   const uudelleen = document.getElementById('uudelleen');
+  const varasisalto = document.getElementById('varasisalto');
   const paivaRyhma = document.getElementById('luokka-ryhma');
   const paivaSailio = document.getElementById('luokat');
   const jarjestysNapit = [...document.querySelectorAll('[data-jarjesta]')];
@@ -208,7 +212,10 @@ if (lista) {
       kuva.className = 'kuva';
       kuva.src = kohde.kuva;
       kuva.alt = `Esiintyjän ${kohde.nimi} kuva`;
+      kuva.width = 800;
+      kuva.height = 600;
       kuva.loading = 'lazy';
+      kuva.decoding = 'async';
       kuva.addEventListener('error', () => kuva.remove());
       li.append(kuva);
     }
@@ -359,6 +366,7 @@ if (lista) {
       }
 
       rakennaPaivat();
+      varasisalto.hidden = true;
       tyokalut.hidden = false;
       paivita();
     } catch (virhe) {
@@ -470,6 +478,7 @@ if (lista) {
   };
 
   const lataaAsiakas = async () => {
+    document.getElementById('asiakas-osio').hidden = false;
     asiakasUudelleen.hidden = true;
     asiakasTila.classList.remove('virhe');
     asiakasSailio.replaceChildren();
