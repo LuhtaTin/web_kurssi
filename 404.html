@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Pohjanpiha Festival - Sivua ei löytynyt</title>
+        <meta name="description" content="Hakemaasi sivua ei löytynyt. Palaa Pohjanpiha Festivalin etusivulle tai valitse sivu valikosta.">
+        <meta name="robots" content="noindex">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Pohjanpiha Festival - Sivua ei löytynyt">
+        <meta property="og:description" content="Hakemaasi sivua ei löytynyt. Palaa Pohjanpiha Festivalin etusivulle tai valitse sivu valikosta.">
+        <meta property="og:url" content="https://luhtatin.github.io/web_kurssi/404.html">
+        <meta property="og:image" content="https://luhtatin.github.io/web_kurssi/images/logo.png">
+        <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+        <link rel="stylesheet" href="style.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <header>
+            <figure>
+                <img src="images/logo.png" alt="Logo, jossa on teksti Pohjanpiha Festival" width="170" height="85">
+            </figure>
+            <h1>Pohjanpiha Festival</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Etusivu</a></li>
+                    <li><a href="listing.html">Esiintyjät</a></li>
+                    <li><a href="about.html">Alue ja esteettömyys</a></li>
+                    <li><a href="contact.html">Ota yhteyttä</a></li>
+                </ul>
+            </nav>
+            <div class="asetukset" hidden>
+                <button type="button" class="valikko-nappi" popovertarget="asetukset-valikko">Asetukset</button>
+                <div id="asetukset-valikko" popover role="group" aria-label="Asetukset">
+                    <button type="button" class="suodatin" id="teksti-nappi" aria-pressed="false">Suurempi teksti</button>
+                    <button type="button" class="suodatin" popovertarget="asetukset-valikko" popovertargetaction="hide">Sulje</button>
+                </div>
+            </div>
+        </header>
+        <main>
+        <h2>Sivua ei löytynyt</h2>
+        <p>Hakemaasi sivua ei löytynyt. Osoite voi olla kirjoitettu väärin, tai sivu on poistettu tai siirretty.</p>
+        <figure class="virhekuva">
+            <img src="images/404.jpg" alt="Kolmivärinen kissa on työntänyt päänsä paperien ja vihreän kansion alle, ja vain häntä näkyy. Kuvan alla lukee 404 Not Found." width="750" height="600">
+        </figure>
+        <p><a class="btn" href="index.html">Takaisin etusivulle</a></p>
+        <p>Tai <a href="contact.html">ota yhteyttä</a>, jos etsit jotain tiettyä.</p>
+        </main>
+        <footer class="site-footer">
+            <p><strong>Pohjanpiha Festival</strong> - Kesäfestivaali - Alavus</p>
+            <p>Kysyttävää? <a href="contact.html">Ota yhteyttä</a></p>
+        </footer>
+    </body>
+</html>

@@ -238,6 +238,14 @@ html.iso-teksti {
   font-weight: bold;
 }
 
+.virhekuva {
+  width: auto;
+  max-width: 28rem;
+  padding: 0;
+  margin: var(--space-m) 0;
+  background: none;
+}
+
 .asetukset {
   align-self: flex-start;
 }
