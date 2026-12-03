@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://luhtatin.github.io/web_kurssi/sitemap.xml
