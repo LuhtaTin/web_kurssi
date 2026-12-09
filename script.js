@@ -571,3 +571,115 @@ if (lomake) {
     });
   });
 }
+
+// Uutiset etusivulla
+const uutisLista = document.getElementById('news');
+
+if (uutisLista) {
+  const uutisOsio = document.getElementById('uutiset');
+  const uutisTila = document.getElementById('uutiset-tila');
+  const uutisUudelleen = document.getElementById('uutiset-uudelleen');
+  const LUETUT_AVAIN = 'pohjanpiha-luetut-uutiset';
+  const UUTISIA = 3;
+
+  const lueLuetut = () => {
+    try {
+      const arvo = JSON.parse(tallennus.lue(LUETUT_AVAIN));
+      return new Set(Array.isArray(arvo) ? arvo.filter((a) => typeof a === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const tallennaLuetut = (joukko) => {
+    tallennus.kirjoita(LUETUT_AVAIN, JSON.stringify([...joukko]));
+  };
+
+  // Teksti säilytetään sellaisenaan (ei trimmausta, ei muunnoksia)
+  const merkkijono = (arvo) => (typeof arvo === 'string' ? arvo : '');
+
+  const asetaLuettu = (li, nappi, luettu) => {
+    li.dataset.read = String(luettu);
+    nappi.setAttribute('aria-pressed', String(luettu));
+  };
+
+  const luoUutinen = (uutinen, luetut) => {
+    const li = document.createElement('li');
+    li.dataset.id = uutinen.id;
+
+    const aika = document.createElement('time');
+    aika.textContent = pvm(uutinen.date);
+    if (/^\d{4}-\d{2}-\d{2}/.test(uutinen.date)) aika.dateTime = uutinen.date.slice(0, 10);
+
+    const otsikko = document.createElement('h3');
+    otsikko.textContent = uutinen.title;
+
+    const teksti = document.createElement('p');
+    teksti.textContent = uutinen.text;
+
+    const nappi = document.createElement('button');
+    nappi.type = 'button';
+    nappi.className = 'suodatin';
+    nappi.textContent = 'Merkitse luetuksi';
+    asetaLuettu(li, nappi, luetut.has(uutinen.id));
+
+    nappi.addEventListener('click', () => {
+      const joukko = lueLuetut();
+      const uusi = nappi.getAttribute('aria-pressed') !== 'true';
+      if (uusi) joukko.add(uutinen.id);
+      else joukko.delete(uutinen.id);
+      tallennaLuetut(joukko);
+      asetaLuettu(li, nappi, uusi);
+    });
+
+    li.append(aika, otsikko, teksti, nappi);
+    return li;
+  };
+
+  const lataaUutiset = async () => {
+    uutisUudelleen.hidden = true;
+    uutisTila.classList.remove('virhe');
+    uutisTila.textContent = 'Ladataan…';
+    uutisOsio.hidden = false;
+
+    try {
+      const data = await haeJson(luoUrl('/news'), (viesti) => {
+        uutisTila.textContent = viesti;
+      });
+      const raa = Array.isArray(data) ? data : data?.items;
+      if (!Array.isArray(raa)) throw new RajapintaVirhe('data', 200);
+
+      const uutiset = raa
+        .filter((rivi) => rivi && typeof rivi === 'object')
+        .map((rivi, indeksi) => {
+          const date = merkkijono(rivi.date);
+          const title = merkkijono(rivi.title);
+          return {
+            indeksi,
+            id: puhdas(rivi.id) || `${date}-${title}`,
+            date,
+            title,
+            text: merkkijono(rivi.text)
+          };
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || a.indeksi - b.indeksi)
+        .slice(0, UUTISIA);
+
+      const luetut = lueLuetut();
+      uutisLista.replaceChildren(...uutiset.map((u) => luoUutinen(u, luetut)));
+      if (uutiset.length === 0) {
+        uutisOsio.hidden = true;
+      } else {
+        uutisTila.textContent = '';
+      }
+    } catch (virhe) {
+      uutisLista.replaceChildren();
+      uutisTila.textContent = `Uutisia ei voitu ladata juuri nyt. ${virheViesti(virhe)}`;
+      uutisTila.classList.add('virhe');
+      uutisUudelleen.hidden = false;
+    }
+  };
+
+  uutisUudelleen.addEventListener('click', lataaUutiset);
+  lataaUutiset();
+}
