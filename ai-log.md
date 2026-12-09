@@ -8,6 +8,7 @@ Esimerkki pyyntö tekoälyltä:
 Tekoälylle on myös annettu jotain kontekstia asiakkaasta sekä asiakkaan tarpeista
 
 ## Tekoälyn käyttö koodissa
+Koodin kanssa työskentylyyn on pääosin käytetty Claudea
 ### .html
 Tekoälyä ei juurikaan ole käytetty html koodissa. Muutaman kerran kysynyt miten jokin asia toimii.
 ### .css
