@@ -3,13 +3,16 @@ Tekoälylle on lähes aina ennen kysymyksiä/pyyntöjä annettu kontekstia asiak
 
 ## Sivujen sisältö
 Sivuilla oleva teksti on 80% ChatGPT/Claude generoitua tekstiä.
-Esimerkiksi jokainen esiintyjä mitä on listattu on tekoälyn keksimää.
-En tiedä on mikään mainituista esiintyjistä aito taikka täysin keksitty.
 Esimerkki pyyntö tekoälyltä:
-"Keksi esiintyjiä sivulle esiintyjät, sekä myös aikataulut kahdelle päivälle"
+"Keksi festivaali sivujen etusivulle täyte tekstiä"
 Tekoälylle on myös annettu jotain kontekstia asiakkaasta sekä asiakkaan tarpeista
 
 ## Tekoälyn käyttö koodissa
-Täydännen heti kun vaan keksin jostain aikaa kirjotella (toivottavasti viikko 48 tai viimeistään 49)
+### .html
+Tekoälyä ei juurikaan ole käytetty html koodissa. Muutaman kerran kysynyt miten jokin asia toimii.
+### .css
+css koodi on osittain tekoäly avusteista. Helpommat muokkaukset on onnistunut itse mutta vaikeammissa kohdissa tekoäly on käytetty toimivan koodin luomiseen. Esimerkiksi elementit jotka saadaan näkyviin JavaScriptin kanssa ovat tekoälyllä luotuja.
+### .js
+Oma ymmärrys JavaScriptistä on ennen kurssia ollut erittäin vähäistä joten js koodissa on käytetty paljon enemmän tekoälyä kuin muissa osissa. Suuri osa koodista on tekoälyn luomaa mutta olen pyrkinyt omalla vähällä osaamisella katsomaan että koodi olisi kuitenkin ihan kelvollista sekä toimivaa
 
 ### Täydentyy projektin edetessä
