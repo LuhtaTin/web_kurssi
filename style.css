@@ -296,6 +296,33 @@ html.iso-teksti {
   font-weight: bold;
 }
 
+#news {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-m);
+  list-style: none;
+  margin: 0 0 var(--space-m);
+  padding: 0;
+}
+
+#news li {
+  padding: var(--space-m);
+  border: 3px solid var(--text);
+}
+
+#news li[data-read="true"] {
+  opacity: 0.7;
+}
+
+#news time {
+  display: block;
+  font-weight: bold;
+}
+
+#news p {
+  margin: 0 0 var(--space-m);
+}
+
 #asiakas dt {
   font-weight: bold;
 }
