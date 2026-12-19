@@ -270,12 +270,16 @@ html.iso-teksti {
 
 #esiintyjat {
   list-style: none;
+  margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: var(--space-m);
 }
 
 #esiintyjat li {
+  display: flex;
+  flex-direction: column;
   padding: var(--space-m);
   border: 3px solid var(--text);
 }
@@ -290,6 +294,20 @@ html.iso-teksti {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   margin-bottom: var(--space-s);
+}
+
+/* Paikkamerkki esiintyjille, joilla ei ole kuvaa: sama koko kuin oikealla kuvalla */
+.kuva-tyhja {
+  border: 3px solid var(--text);
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 0.75rem,
+    color-mix(in srgb, var(--accent) 25%, transparent) 0.75rem 1.5rem
+  );
+}
+
+.hyppylinkki {
+  margin: 0 0 var(--space-m);
 }
 
 .luokka {
@@ -329,6 +347,23 @@ html.iso-teksti {
 
 #asiakas dd {
   margin: 0 0 var(--space-m);
+}
+
+#asiakas-osio {
+  scroll-margin-top: var(--space-m);
+}
+
+@media (min-width: 48rem) {
+  #asiakas dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-s) var(--space-l);
+    margin: 0;
+  }
+
+  #asiakas dd {
+    margin: 0;
+  }
 }
 
 .rivit {

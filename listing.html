@@ -39,6 +39,7 @@
         <main>
         <h2>Esiintyjät ja aikataulu</h2>
         <p>Löydä esiintyjä, lava ja aika ja suunnittele päiväsi.</p>
+        <p class="hyppylinkki" id="asiakas-linkki" hidden><a href="#asiakas-osio">Siirry tapahtuman tietoihin: osoite ja yhteystiedot</a></p>
 
         <div id="tyokalut" class="tyokalut" hidden>
             <p>
@@ -72,8 +73,8 @@
             <p>Kysy esiintyjistä ja aikataulusta <a href="contact.html">yhteydenottolomakkeella</a>, niin vastaamme.</p>
         </div>
 
-        <section id="asiakas-osio" hidden>
-            <h2>Asiakkaan tiedot</h2>
+        <section id="asiakas-osio" aria-labelledby="asiakas-otsikko" hidden>
+            <h2 id="asiakas-otsikko">Tapahtuman tiedot</h2>
             <p id="asiakas-tila" class="tila" role="status"></p>
             <p><button type="button" class="suodatin" id="asiakas-uudelleen" hidden>Yritä uudelleen</button></p>
             <div id="asiakas"></div>

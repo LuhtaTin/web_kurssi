@@ -157,6 +157,128 @@ const kuvaUrl = (olio) => {
   return '';
 };
 
+// Tapahtuman tiedot (rajapinnan asiakastiedot): etusivu, esiintyjät ja yhteydenotto
+const asiakasOsio = document.getElementById('asiakas-osio');
+const asiakasTila = document.getElementById('asiakas-tila');
+const asiakasSailio = document.getElementById('asiakas');
+const asiakasUudelleen = document.getElementById('asiakas-uudelleen');
+const asiakasLinkki = document.getElementById('asiakas-linkki');
+
+// [otsikko, avaimet, avaimilla, yhdistä rivit, linkkityyppi]
+const KENTAT = [
+  ['Ajankohta', ['dates'], false, true, ''],
+  ['Paikkakunta', ['town', 'city'], false, false, ''],
+  ['Osoite', ['address', 'street', 'street_address', 'osoite'], false, false, ''],
+  ['Aukioloajat', ['opening_hours', 'openingHours', 'hours', 'open_hours', 'aukioloajat'], true, false, ''],
+  ['Yhteyshenkilö', ['contact_person', 'contactPerson', 'contact', 'yhteyshenkilo'], false, false, ''],
+  ['Puhelin', ['phone', 'puhelin'], false, false, 'tel'],
+  ['Sähköposti', ['email', 'sahkoposti'], false, false, 'mailto']
+];
+
+const rivit = (arvo, avaimilla = false) => {
+  const yksinkertainen = puhdas(arvo);
+  if (yksinkertainen) return [pvm(yksinkertainen)];
+  if (Array.isArray(arvo)) return arvo.flatMap((alkio) => rivit(alkio, avaimilla));
+  if (arvo && typeof arvo === 'object') {
+    const auki = puhdas(arvo.open ?? arvo.opens ?? arvo.from);
+    const kiinni = puhdas(arvo.close ?? arvo.closes ?? arvo.to);
+    if (auki && kiinni) {
+      const paiva = puhdas(arvo.day ?? arvo.paiva ?? arvo.weekday);
+      return [`${paiva ? `${paiva}: ` : ''}${auki}–${kiinni}`];
+    }
+    return Object.entries(arvo).flatMap(([avain, osa]) => {
+      const osat = rivit(osa, avaimilla);
+      if (osat.length === 0) return [];
+      return [avaimilla ? `${avain}: ${osat.join(', ')}` : osat.join(', ')];
+    });
+  }
+  return [];
+};
+
+// Puhelinnumero ja sähköposti tehdään napautettaviksi linkeiksi
+const arvoSolmu = (teksti, linkki) => {
+  if (linkki === 'tel') {
+    const numero = teksti.replace(/[^\d+]/g, '');
+    if (numero) {
+      const a = document.createElement('a');
+      a.href = `tel:${numero}`;
+      a.textContent = teksti;
+      return a;
+    }
+  }
+  if (linkki === 'mailto' && teksti.includes('@') && !/\s/.test(teksti)) {
+    const a = document.createElement('a');
+    a.href = `mailto:${teksti}`;
+    a.textContent = teksti;
+    return a;
+  }
+  return document.createTextNode(teksti);
+};
+
+const piirraAsiakas = (data) => {
+  let tiedot = data?.customer ?? data?.data ?? data;
+  if (Array.isArray(tiedot)) tiedot = tiedot[0];
+
+  const kentat = [];
+  for (const [otsikko, avaimet, avaimilla, yhdista, linkki] of KENTAT) {
+    const avain = avaimet.find((a) => rivit(tiedot?.[a], avaimilla).length > 0);
+    if (!avain) continue;
+    const osat = rivit(tiedot[avain], avaimilla);
+    kentat.push([otsikko, yhdista ? [osat.join(', ')] : osat, linkki]);
+  }
+
+  asiakasSailio.replaceChildren();
+  if (kentat.length === 0) {
+    asiakasTila.textContent = 'Tapahtuman tietoja ei löytynyt.';
+    return;
+  }
+
+  const dl = document.createElement('dl');
+  for (const [otsikko, osat, linkki] of kentat) {
+    const dt = document.createElement('dt');
+    dt.textContent = otsikko;
+    const dd = document.createElement('dd');
+    if (osat.length === 1) {
+      dd.append(arvoSolmu(osat[0], linkki));
+    } else {
+      const ul = document.createElement('ul');
+      ul.className = 'rivit';
+      for (const osa of osat) {
+        const li = document.createElement('li');
+        li.append(arvoSolmu(osa, linkki));
+        ul.append(li);
+      }
+      dd.append(ul);
+    }
+    dl.append(dt, dd);
+  }
+  asiakasSailio.append(dl);
+  asiakasTila.textContent = '';
+};
+
+const lataaAsiakas = async () => {
+  if (!asiakasOsio) return;
+  asiakasOsio.hidden = false;
+  asiakasLinkki?.removeAttribute('hidden');
+  asiakasUudelleen.hidden = true;
+  asiakasTila.classList.remove('virhe');
+  asiakasSailio.replaceChildren();
+  asiakasTila.textContent = 'Ladataan…';
+
+  try {
+    const data = await haeJson(luoUrl('/customer'), (viesti) => {
+      asiakasTila.textContent = viesti;
+    });
+    piirraAsiakas(data);
+  } catch (virhe) {
+    asiakasTila.textContent = virheViesti(virhe);
+    asiakasTila.classList.add('virhe');
+    asiakasUudelleen.hidden = false;
+  }
+};
+
+asiakasUudelleen?.addEventListener('click', lataaAsiakas);
+
 // Esiintyjälista: haku, päiväsuodatus ja lajittelu ladatulle datalle
 const lista = document.getElementById('esiintyjat');
 
@@ -207,6 +329,14 @@ if (lista) {
   const luoKortti = (kohde) => {
     const li = document.createElement('li');
 
+    // Kuvapaikka on aina samankokoinen: puuttuvan tai rikkinäisen kuvan tilalla on neutraali paikkamerkki
+    const luoPaikkamerkki = () => {
+      const paikka = document.createElement('div');
+      paikka.className = 'kuva kuva-tyhja';
+      paikka.setAttribute('aria-hidden', 'true');
+      return paikka;
+    };
+
     if (kohde.kuva) {
       const kuva = document.createElement('img');
       kuva.className = 'kuva';
@@ -216,8 +346,10 @@ if (lista) {
       kuva.height = 600;
       kuva.loading = 'lazy';
       kuva.decoding = 'async';
-      kuva.addEventListener('error', () => kuva.remove());
+      kuva.addEventListener('error', () => kuva.replaceWith(luoPaikkamerkki()));
       li.append(kuva);
+    } else {
+      li.append(luoPaikkamerkki());
     }
 
     const otsikko = document.createElement('h3');
@@ -393,110 +525,6 @@ if (lista) {
 
   haku.addEventListener('input', paivita);
   uudelleen.addEventListener('click', lataa);
-
-  // Asiakkaan tiedot
-  const asiakasTila = document.getElementById('asiakas-tila');
-  const asiakasSailio = document.getElementById('asiakas');
-  const asiakasUudelleen = document.getElementById('asiakas-uudelleen');
-
-  const KENTAT = [
-    ['Nimi', ['company', 'name', 'nimi', 'title'], false, false],
-    ['Tyyppi', ['type'], false, false],
-    ['Paikkakunta', ['town', 'city'], false, false],
-    ['Yhteyshenkilö', ['contact_person', 'contactPerson', 'contact', 'yhteyshenkilo'], false, false],
-    ['Päivämäärät', ['dates'], false, true],
-    ['Aukioloajat', ['opening_hours', 'openingHours', 'hours', 'open_hours', 'aukioloajat'], true, false],
-    ['Osoite', ['address', 'osoite'], false, false],
-    ['Puhelin', ['phone', 'puhelin'], false, false],
-    ['Sähköposti', ['email', 'sahkoposti'], false, false]
-  ];
-
-  const rivit = (arvo, avaimilla = false) => {
-    const yksinkertainen = puhdas(arvo);
-    if (yksinkertainen) return [pvm(yksinkertainen)];
-    if (Array.isArray(arvo)) return arvo.flatMap((alkio) => rivit(alkio, avaimilla));
-    if (arvo && typeof arvo === 'object') {
-      const auki = puhdas(arvo.open ?? arvo.opens ?? arvo.from);
-      const kiinni = puhdas(arvo.close ?? arvo.closes ?? arvo.to);
-      if (auki && kiinni) {
-        const paiva = puhdas(arvo.day ?? arvo.paiva ?? arvo.weekday);
-        return [`${paiva ? `${paiva}: ` : ''}${auki}–${kiinni}`];
-      }
-      return Object.entries(arvo).flatMap(([avain, osa]) => {
-        const osat = rivit(osa, avaimilla);
-        if (osat.length === 0) return [];
-        return [avaimilla ? `${avain}: ${osat.join(', ')}` : osat.join(', ')];
-      });
-    }
-    return [];
-  };
-
-  const piirraAsiakas = (data) => {
-    let tiedot = data?.customer ?? data?.data ?? data;
-    if (Array.isArray(tiedot)) tiedot = tiedot[0];
-
-    let kentat = [];
-    for (const [otsikko, avaimet, avaimilla, yhdista] of KENTAT) {
-      const avain = avaimet.find((a) => rivit(tiedot?.[a], avaimilla).length > 0);
-      if (!avain) continue;
-      const osat = rivit(tiedot[avain], avaimilla);
-      kentat.push([otsikko, yhdista ? [osat.join(', ')] : osat]);
-    }
-    if (kentat.length === 0 && tiedot && typeof tiedot === 'object') {
-      kentat = Object.entries(tiedot)
-        .map(([avain, arvo]) => [avain, rivit(arvo)])
-        .filter(([, osat]) => osat.length > 0);
-    }
-
-    asiakasSailio.replaceChildren();
-    if (kentat.length === 0) {
-      asiakasTila.textContent = 'Asiakkaan tietoja ei löytynyt.';
-      return;
-    }
-
-    const dl = document.createElement('dl');
-    for (const [otsikko, osat] of kentat) {
-      const dt = document.createElement('dt');
-      dt.textContent = otsikko;
-      const dd = document.createElement('dd');
-      if (osat.length === 1) {
-        dd.textContent = osat[0];
-      } else {
-        const ul = document.createElement('ul');
-        ul.className = 'rivit';
-        for (const osa of osat) {
-          const li = document.createElement('li');
-          li.textContent = osa;
-          ul.append(li);
-        }
-        dd.append(ul);
-      }
-      dl.append(dt, dd);
-    }
-    asiakasSailio.append(dl);
-    asiakasTila.textContent = '';
-  };
-
-  const lataaAsiakas = async () => {
-    document.getElementById('asiakas-osio').hidden = false;
-    asiakasUudelleen.hidden = true;
-    asiakasTila.classList.remove('virhe');
-    asiakasSailio.replaceChildren();
-    asiakasTila.textContent = 'Ladataan…';
-
-    try {
-      const data = await haeJson(luoUrl('/customer'), (viesti) => {
-        asiakasTila.textContent = viesti;
-      });
-      piirraAsiakas(data);
-    } catch (virhe) {
-      asiakasTila.textContent = virheViesti(virhe);
-      asiakasTila.classList.add('virhe');
-      asiakasUudelleen.hidden = false;
-    }
-  };
-
-  asiakasUudelleen.addEventListener('click', lataaAsiakas);
 
   // Haetaan peräkkäin, ettei rajapinta ruuhkaudu turhaan
   lataa().then(lataaAsiakas);
@@ -681,5 +709,10 @@ if (uutisLista) {
   };
 
   uutisUudelleen.addEventListener('click', lataaUutiset);
-  lataaUutiset();
+  lataaAsiakas().then(lataaUutiset);
+}
+
+// Yhteydenottosivulla tiedot haetaan heti (etusivulla ennen uutisia, esiintyjäsivulla listan jälkeen)
+if (asiakasOsio && !lista && !uutisLista) {
+  lataaAsiakas();
 }
