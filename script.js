@@ -298,6 +298,34 @@ if (lista) {
   let paivat = [];
   let paiva = 'kaikki';
   let jarjestys = 'aika';
+  let vainTahdet = false;
+
+  // Tähdellä merkityt keikat säilyvät selaimessa uudelleenlatauksen yli
+  const TAHDET_AVAIN = 'pohjanpiha-tahdet';
+  const tahtiSuodatin = document.getElementById('tahti-suodatin');
+
+  const lueTahdet = () => {
+    try {
+      const arvo = JSON.parse(tallennus.lue(TAHDET_AVAIN));
+      return new Set(Array.isArray(arvo) ? arvo.filter((a) => typeof a === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  let tahdet = lueTahdet();
+
+  const tallennaTahdet = () => {
+    tallennus.kirjoita(TAHDET_AVAIN, JSON.stringify([...tahdet]));
+  };
+
+  const tahtiMaara = () => kohteet.filter((kohde) => tahdet.has(kohde.id)).length;
+
+  const paivitaTahtiSuodatin = () => {
+    if (!tahtiSuodatin) return;
+    tahtiSuodatin.textContent = `Vain tähdellä merkityt (${tahtiMaara()})`;
+    tahtiSuodatin.setAttribute('aria-pressed', String(vainTahdet));
+  };
 
   const asetaTila = (teksti, onVirhe = false) => {
     tila.textContent = teksti;
@@ -322,6 +350,8 @@ if (lista) {
       jasenet,
       kuva: kuvaUrl(raaka)
     };
+    // Tähtimerkinnän tunniste: rajapinnan id, tai muuten nimi + päivä + aika + lava
+    kohde.id = puhdas(raaka.id) || [kohde.nimi, kohde.paiva, kohde.alkaa, kohde.lava].join('|');
     kohde.hakuteksti = [kohde.nimi, kohde.lava, kohde.genre, ...jasenet].join(' ').toLowerCase();
     return kohde;
   };
@@ -373,6 +403,28 @@ if (lista) {
     lisaaRivi(kohde.kesto ? `Kesto: ${kohde.kesto} min` : '');
     lisaaRivi(kohde.jasenet.length ? `Kokoonpano: ${kohde.jasenet.join(', ')}` : '');
 
+    const tahti = document.createElement('button');
+    tahti.type = 'button';
+    tahti.className = 'suodatin tahti';
+    tahti.textContent = 'Merkitse tähdellä';
+    tahti.setAttribute('aria-label', `Merkitse tähdellä: ${kohde.nimi}`);
+    tahti.setAttribute('aria-pressed', String(tahdet.has(kohde.id)));
+    tahti.addEventListener('click', () => {
+      if (tahdet.has(kohde.id)) tahdet.delete(kohde.id);
+      else tahdet.add(kohde.id);
+      tallennaTahdet();
+
+      if (vainTahdet) {
+        // Kortti poistuu näkymästä, joten fokus siirretään suodatinnapille
+        paivita();
+        tahtiSuodatin?.focus();
+      } else {
+        tahti.setAttribute('aria-pressed', String(tahdet.has(kohde.id)));
+        paivitaTahtiSuodatin();
+      }
+    });
+    li.append(tahti);
+
     return li;
   };
 
@@ -383,6 +435,7 @@ if (lista) {
     let nakyvat = kohteet.filter(
       (kohde) =>
         (paiva === 'kaikki' || kohde.paiva === paiva) &&
+        (!vainTahdet || tahdet.has(kohde.id)) &&
         (!pienella || kohde.hakuteksti.includes(pienella))
     );
 
@@ -400,8 +453,14 @@ if (lista) {
       nappi.setAttribute('aria-pressed', String(nappi.dataset.jarjesta === jarjestys));
     });
 
+    paivitaTahtiSuodatin();
+
     if (nakyvat.length === 0) {
-      asetaTila('Haulla ei löytynyt yhtään esiintyjää. Kokeile toista hakusanaa tai valitse "Kaikki".');
+      asetaTila(
+        vainTahdet && tahtiMaara() === 0
+          ? 'Et ole vielä merkinnyt yhtään esiintyjää tähdellä. Merkitse esiintyjiä listasta tai poista suodatus.'
+          : 'Haulla ei löytynyt yhtään esiintyjää. Kokeile toista hakusanaa tai valitse "Kaikki".'
+      );
       return;
     }
 
@@ -410,6 +469,7 @@ if (lista) {
       `Näytetään ${nakyvat.length} ${sana} ${kohteet.length}:sta. ` +
       `Päivä: ${paiva === 'kaikki' ? 'kaikki päivät' : paivaNimi(paiva)}. ` +
       `Haku: ${hakusana ? `"${hakusana}"` : 'ei hakua'}. ` +
+      `${vainTahdet ? 'Vain tähdellä merkityt. ' : ''}` +
       `Järjestys: ${jarjestysNimet[jarjestys]}.`
     );
   };
@@ -521,6 +581,11 @@ if (lista) {
       jarjestys = nappi.dataset.jarjesta;
       paivita();
     });
+  });
+
+  tahtiSuodatin?.addEventListener('click', () => {
+    vainTahdet = !vainTahdet;
+    paivita();
   });
 
   haku.addEventListener('input', paivita);

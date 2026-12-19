@@ -296,6 +296,21 @@ html.iso-teksti {
   margin-bottom: var(--space-s);
 }
 
+/* Tähtinappi esiintyjäkortissa: ☆ = ei merkitty, ★ = merkitty */
+.tahti {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.tahti::before,
+.tahti[aria-pressed="true"]::before {
+  content: "\2606\00a0";
+}
+
+.tahti[aria-pressed="true"]::before {
+  content: "\2605\00a0";
+}
+
 /* Paikkamerkki esiintyjille, joilla ei ole kuvaa: sama koko kuin oikealla kuvalla */
 .kuva-tyhja {
   border: 3px solid var(--text);
